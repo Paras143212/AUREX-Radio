@@ -1,11 +1,11 @@
 {
-  "name": "Sweetoo Radio",
-  "short_name": "Sweetoo",
+  "name": "PAX Radio",
+  "short_name": "PAX",
   "description": "Live World Music & Radio",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#f4edfa",
-  "theme_color": "#b58ce8",
+  "theme_color": "#0d3b26",
   "icons": [
     {
       "src": "App%20image.png",
