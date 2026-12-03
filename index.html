@@ -20,29 +20,29 @@
     <!-- =========================================
          🌟 ADVANCED GOOGLE SEO & META TAGS
     ========================================= -->
-    <title>Sweetoo Radio - Free Live World Music & FM Stations</title>
-    <meta name="description" content="Listen to live radio stations from around the world for free on Sweetoo Radio. Save your favorite FM stations and enjoy uninterrupted background music.">
-    <meta name="keywords" content="live radio, internet radio, online fm, world music, free radio app, sweetoo radio, listen radio online, background music player">
-    <meta name="author" content="Sweetoo Radio">
+    <title>PAX Radio - Free Live World Music & FM Stations</title>
+    <meta name="description" content="Listen to live radio stations from around the world for free on PAX Radio. Save your favorite FM stations and enjoy uninterrupted background music.">
+    <meta name="keywords" content="live radio, internet radio, online fm, world music, free radio app, pax radio, listen radio online, background music player">
+    <meta name="author" content="PAX Radio">
     <meta name="robots" content="index, follow">
     
-    <!-- 🚨 Google Search Console Verification Tag (NEW) -->
+    <!-- 🚨 Google Search Console Verification Tag -->
     <meta name="google-site-verification" content="XpcmfbBDXP4BPXY9pwnmAw8vVM57jNb8Aow-zGfvadc" />
     
     <!-- Social Media Sharing Tags (Open Graph for WhatsApp, Facebook, etc.) -->
-    <meta property="og:title" content="Sweetoo Radio - Live World Music">
+    <meta property="og:title" content="PAX Radio - Live World Music">
     <meta property="og:description" content="Tune into thousands of live radio stations globally. Fast, free, and no app download required!">
     <meta property="og:image" content="App image.png">
     <meta property="og:type" content="website">
 
     <!-- PWA (Mobile App) Links -->
     <link rel="manifest" href="manifest.json">
-    <link rel="icon" href="App image.png" type="image/png"> <!-- Added missing Favicon -->
-    <meta name="theme-color" content="#b58ce8">
+    <link rel="icon" href="App image.png" type="image/png">
+    <meta name="theme-color" content="#0d3b26">
     
     <style>
         /* =========================================
-           1. MODERN PASTEL THEME (GLOBAL STYLES)
+           1. THEME STYLES
         ========================================= */
         body { 
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
@@ -75,7 +75,7 @@
         .header-logo img {
             width: 220px; 
             height: auto; 
-            border-radius: 42%; 
+            border-radius: 24px; 
             box-shadow: 0 8px 20px rgba(0,0,0,0.12);
         }
 
@@ -104,14 +104,14 @@
         }
         
         select:focus {
-            border-color: #b58ce8;
-            box-shadow: 0 0 5px rgba(181, 140, 232, 0.5);
+            border-color: #0d3b26;
+            box-shadow: 0 0 5px rgba(13, 59, 38, 0.3);
         }
         
         select:disabled {
             background-color: #f0f0f0;
             cursor: not-allowed;
-            color: #333; /* Darkened for better readability */
+            color: #333;
             font-weight: bold;
         }
 
@@ -162,8 +162,6 @@
         /* =========================================
            5. CUSTOM BUTTONS
         ========================================= */
-        
-        /* Favorite Station Button */
         #favBtn {
             margin-top: 15px;
             padding: 8px 15px;
@@ -184,7 +182,6 @@
             background: #fff0f1;
         }
 
-        /* Favorite Country Icon Button */
         .fav-icon-btn {
             background: white;
             border: 1px solid #ddd;
@@ -211,7 +208,7 @@
         /* Install App Button */
         #installAppBtn {
             display: none; 
-            background-color: #b58ce8;
+            background-color: #0d3b26;
             color: white;
             border: none;
             padding: 12px 20px;
@@ -221,12 +218,12 @@
             cursor: pointer;
             width: 100%;
             margin-bottom: 10px;
-            box-shadow: 0 4px 10px rgba(181, 140, 232, 0.4);
+            box-shadow: 0 4px 10px rgba(13, 59, 38, 0.3);
             transition: 0.3s;
         }
         
         #installAppBtn:hover {
-            background-color: #9b72d2;
+            background-color: #145236;
         }
 
         /* Share App Button */
@@ -249,7 +246,6 @@
             background-color: #26b360;
         }
         
-        /* Section Divider */
         .divider {
             text-align: center;
             font-size: 12px;
@@ -284,13 +280,13 @@
 
 <div class="radio-container">
     
-    <!-- 1. Header: Sweetoo Radio Logo -->
+    <!-- 1. Header: PAX Radio Logo -->
     <div class="header-logo">
-        <img src="App image.png" alt="Sweetoo Radio Logo">
+        <img src="App image.png" alt="PAX Radio Logo">
     </div>
 
     <!-- 2. PWA Install & Share Buttons -->
-    <button id="installAppBtn">📲 Install Sweetoo App</button>
+    <button id="installAppBtn">📲 Install PAX App</button>
     <button id="shareAppBtn">📢 Share with Friends</button>
     
     <!-- 3. Favorites Section -->
@@ -364,8 +360,8 @@
     const favCountryBtn = document.getElementById('favCountryBtn');
     const shareAppBtn = document.getElementById('shareAppBtn');
 
-    let favoriteStations = JSON.parse(localStorage.getItem('sweetoo_favorites')) || [];
-    let favoriteCountries = JSON.parse(localStorage.getItem('sweetoo_fav_countries')) || [];
+    let favoriteStations = JSON.parse(localStorage.getItem('pax_favorites')) || [];
+    let favoriteCountries = JSON.parse(localStorage.getItem('pax_fav_countries')) || [];
     
     let currentStation = null; 
     let currentCountry = null;
@@ -448,7 +444,7 @@
         } else {
             favoriteStations.push(currentStation);
         }
-        localStorage.setItem('sweetoo_favorites', JSON.stringify(favoriteStations));
+        localStorage.setItem('pax_favorites', JSON.stringify(favoriteStations));
         updateFavStationDropdown();
         checkFavoriteStationStatus();
     });
@@ -461,19 +457,19 @@
         } else {
             favoriteCountries.push(currentCountry);
         }
-        localStorage.setItem('sweetoo_fav_countries', JSON.stringify(favoriteCountries));
+        localStorage.setItem('pax_fav_countries', JSON.stringify(favoriteCountries));
         updateFavCountryDropdown();
         checkFavoriteCountryStatus();
     });
 
     // --- SHARE LOGIC ---
     shareAppBtn.addEventListener('click', async () => {
-        let shareText = 'Listen to live radio stations from around the world for free on Sweetoo Radio! No downloads needed.';
+        let shareText = 'Listen to live radio stations from around the world for free on PAX Radio! No downloads needed.';
         if (typeof currentStation !== 'undefined' && currentStation && currentStation.name) {
-            shareText = `I am listening to ${currentStation.name} on Sweetoo Radio! Tune in now for free 🎶🌍`;
+            shareText = `I am listening to ${currentStation.name} on PAX Radio! Tune in now for free 🎶🌍`;
         }
         const shareData = {
-            title: 'Sweetoo Radio - Live World Music',
+            title: 'PAX Radio - Live World Music',
             text: shareText,
             url: window.location.href
         };
@@ -510,7 +506,7 @@
         if ('mediaSession' in navigator) {
             navigator.mediaSession.metadata = new MediaMetadata({
                 title: name,
-                artist: 'Sweetoo Radio',
+                artist: 'PAX Radio',
                 album: 'Live World Music',
                 artwork: [
                     { src: displayLogo, sizes: '96x96', type: 'image/png' },
@@ -567,7 +563,6 @@
             .catch(error => { countrySelect.innerHTML = '<option value="">❌ Error loading data</option>'; });
     }
 
-    // Load Stations by Selected Country (FIXED LIMIT TO PREVENT CRASH)
     countrySelect.addEventListener('change', function() {
         const selectedCountryName = this.value;
         const selectedOption = this.options[this.selectedIndex];
@@ -579,7 +574,6 @@
             stationSelect.disabled = false;
             stationSelect.innerHTML = '<option value="">⏳ Loading stations...</option>';
             
-            // Limit API to top 300 popular stations to prevent browser hang
             fetch(`https://de1.api.radio-browser.info/json/stations/bycountry/${encodeURIComponent(selectedCountryName)}?limit=300&order=clickcount&reverse=true`)
                 .then(response => response.json())
                 .then(stations => {
@@ -625,7 +619,7 @@
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
             navigator.serviceWorker.register('./sw.js')
-                .then(registration => { console.log('Sweetoo Radio PWA ServiceWorker successfully registered! 😎', registration.scope); })
+                .then(registration => { console.log('PAX Radio PWA ServiceWorker successfully registered! 😎', registration.scope); })
                 .catch(error => { console.log('ServiceWorker registration failed:', error); });
         });
     }
@@ -644,7 +638,7 @@
             deferredPrompt.prompt();
             const { outcome } = await deferredPrompt.userChoice;
             if (outcome === 'accepted') {
-                console.log('User installed Sweetoo Radio!');
+                console.log('User installed PAX Radio!');
                 installAppBtn.style.display = 'none';
             }
             deferredPrompt = null;
