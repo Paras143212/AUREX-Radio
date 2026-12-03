@@ -1,7 +1,7 @@
-const CACHE_NAME = 'sweetoo-radio-v8'; // Bumped to v8 for the new fixes
+const CACHE_NAME = 'pax-radio-v9'; // Bumped to v9 for PAX rebrand and new image
 const urlsToCache = [
   './index.html',
-  './App%20image.png' // Fixed space issue for smooth caching
+  './App%20image.png'
 ];
 
 // 1. Install Service Worker and Cache Files
@@ -29,6 +29,7 @@ self.addEventListener('activate', event => {
       );
     })
   );
+  self.clients.claim(); // Take control of open pages immediately
 });
 
 // 3. Fetch Data (Serve from Cache if available, otherwise use Network)
