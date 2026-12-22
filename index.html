@@ -417,6 +417,41 @@
             color: #0d3b26;
             opacity: 0.85;
         }
+
+        /* 7. CONTACT US FOOTER */
+        .contact-section {
+            margin-top: 22px;
+            padding-top: 16px;
+            border-top: 1px solid #eee;
+            text-align: center;
+        }
+
+        .contact-label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .contact-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background-color: #0088cc;
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            padding: 10px 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0, 136, 204, 0.25);
+            transition: background-color 0.25s, transform 0.15s;
+        }
+
+        .contact-btn:hover {
+            background-color: #0072ab;
+            transform: translateY(-1px);
+        }
     </style>
 </head>
 <body>
@@ -487,6 +522,14 @@
             <span id="signalsCounter">1 / 1</span>
             <span id="swipeHint" class="swipe-hint">← Swipe →</span>
         </div>
+    </div>
+
+    <!-- 9. Contact Us Footer (Telegram) -->
+    <div class="contact-section">
+        <div class="contact-label">Feedback, broken station, or query? Contact us on Telegram</div>
+        <a href="https://t.me/Aurex_pax" target="_blank" rel="noopener noreferrer" class="contact-btn">
+            ✈️ Message @Aurex_pax
+        </a>
     </div>
 
 </div>
