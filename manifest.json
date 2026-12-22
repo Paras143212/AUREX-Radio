@@ -1,7 +1,7 @@
 {
   "name": "PAX Radio",
   "short_name": "PAX",
-  "description": "Live World Music & Radio",
+  "description": "Live World Music, Radio & Market Signals",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
