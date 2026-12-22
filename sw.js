@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pax-radio-v10';
+const CACHE_NAME = 'pax-radio-v11';
 const urlsToCache = [
   './',
   './index.html',
@@ -37,6 +37,7 @@ self.addEventListener('fetch', event => {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
+  // External APIs (Radio Browser & financebot-vijb.onrender.com/signals) bypass cache
   if (url.origin !== self.location.origin) return;
 
   if (req.mode === 'navigate') {
