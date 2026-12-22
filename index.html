@@ -3,17 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    
+
     <!-- =========================================
          📊 GOOGLE ANALYTICS (Traffic Tracking)
     ========================================= -->
-    <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-PLC08QR1CC"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
-
       gtag('config', 'G-PLC08QR1CC');
     </script>
 
@@ -25,11 +23,11 @@
     <meta name="keywords" content="live radio, internet radio, online fm, world music, free radio app, pax radio, listen radio online, background music player">
     <meta name="author" content="PAX Radio">
     <meta name="robots" content="index, follow">
-    
-    <!-- 🚨 Google Search Console Verification Tag -->
+
+    <!-- Google Search Console Verification Tag -->
     <meta name="google-site-verification" content="XpcmfbBDXP4BPXY9pwnmAw8vVM57jNb8Aow-zGfvadc" />
-    
-    <!-- Social Media Sharing Tags (Open Graph for WhatsApp, Facebook, etc.) -->
+
+    <!-- Social Media Sharing Tags -->
     <meta property="og:title" content="PAX Radio - Live World Music">
     <meta property="og:description" content="Tune into thousands of live radio stations globally. Fast, free, and no app download required!">
     <meta property="og:image" content="App image.png">
@@ -39,49 +37,43 @@
     <link rel="manifest" href="manifest.json">
     <link rel="icon" href="App image.png" type="image/png">
     <meta name="theme-color" content="#0d3b26">
-    
+
     <style>
-        /* =========================================
-           1. THEME STYLES
-        ========================================= */
-        body { 
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
-            padding: 20px; 
-            background-color: #f4edfa; 
+        /* 1. THEME STYLES */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 20px;
+            background-color: #f4edfa;
             display: flex;
             justify-content: center;
             align-items: center;
             min-height: 90vh;
             margin: 0;
         }
-        
-        .radio-container { 
+
+        .radio-container {
             width: 100%;
-            max-width: 400px; 
-            background: white; 
-            padding: 30px; 
-            border-radius: 25px; 
-            box-shadow: 0 10px 30px rgba(0,0,0,0.08); 
+            max-width: 400px;
+            background: white;
+            padding: 30px;
+            border-radius: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
         }
-        
-        /* =========================================
-           2. HEADER LOGO STYLING
-        ========================================= */
+
+        /* 2. HEADER LOGO STYLING */
         .header-logo {
             text-align: center;
             margin-bottom: 25px;
         }
-        
+
         .header-logo img {
-            width: 220px; 
-            height: auto; 
-            border-radius: 24px; 
+            width: 220px;
+            height: auto;
+            border-radius: 24px;
             box-shadow: 0 8px 20px rgba(0,0,0,0.12);
         }
 
-        /* =========================================
-           3. FORM & DROPDOWN STYLING
-        ========================================= */
+        /* 3. FORM & DROPDOWN STYLING */
         label {
             font-weight: bold;
             color: #555;
@@ -89,25 +81,25 @@
             margin-bottom: 8px;
             display: block;
         }
-        
-        select { 
-            width: 100%; 
-            padding: 12px; 
-            margin-bottom: 20px; 
-            border-radius: 12px; 
-            border: 1px solid #ddd; 
-            font-size: 15px; 
+
+        select {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 20px;
+            border-radius: 12px;
+            border: 1px solid #ddd;
+            font-size: 15px;
             background-color: #fcfcfc;
             cursor: pointer;
             outline: none;
             transition: 0.3s;
         }
-        
+
         select:focus {
             border-color: #0d3b26;
             box-shadow: 0 0 5px rgba(13, 59, 38, 0.3);
         }
-        
+
         select:disabled {
             background-color: #f0f0f0;
             cursor: not-allowed;
@@ -122,13 +114,11 @@
         }
 
         .input-group select {
-            margin-bottom: 0; 
+            margin-bottom: 0;
             flex-grow: 1;
         }
 
-        /* =========================================
-           4. STATION LOGO & AUDIO PLAYER
-        ========================================= */
+        /* 4. STATION LOGO, STATUS & AUDIO PLAYER */
         .logo-container {
             text-align: center;
             margin: 20px 0;
@@ -138,30 +128,41 @@
             align-items: center;
             flex-direction: column;
         }
-        
+
         #stationLogo {
-            width: 120px; 
-            height: 120px; 
-            border-radius: 50%; 
-            object-fit: contain; 
-            display: none; 
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: contain;
+            display: none;
             box-shadow: 0 5px 15px rgba(0,0,0,0.1);
             background-color: #fff;
             padding: 5px;
             border: 2px solid #f4edfa;
         }
-        
+
+        #statusMsg {
+            margin-top: 10px;
+            font-size: 13px;
+            color: #555;
+            text-align: center;
+            min-height: 18px;
+        }
+
+        #statusMsg.error {
+            color: #d63031;
+            font-weight: 600;
+        }
+
         audio {
             width: 100%;
             border-radius: 30px;
             outline: none;
             background-color: #f4edfa;
-            margin-top: 15px;
+            margin-top: 12px;
         }
 
-        /* =========================================
-           5. CUSTOM BUTTONS
-        ========================================= */
+        /* 5. CUSTOM BUTTONS */
         #favBtn {
             margin-top: 15px;
             padding: 8px 15px;
@@ -172,10 +173,10 @@
             font-weight: bold;
             font-size: 14px;
             transition: 0.3s;
-            display: none; 
+            display: none;
             box-shadow: 0 2px 5px rgba(0,0,0,0.05);
         }
-        
+
         #favBtn.saved {
             border-color: #ff4757;
             color: #ff4757;
@@ -194,7 +195,7 @@
             align-items: center;
             justify-content: center;
         }
-        
+
         .fav-icon-btn:hover {
             background: #f9f9f9;
         }
@@ -205,9 +206,8 @@
             background: #fff0f1;
         }
 
-        /* Install App Button */
         #installAppBtn {
-            display: none; 
+            display: none;
             background-color: #0d3b26;
             color: white;
             border: none;
@@ -221,12 +221,11 @@
             box-shadow: 0 4px 10px rgba(13, 59, 38, 0.3);
             transition: 0.3s;
         }
-        
+
         #installAppBtn:hover {
             background-color: #145236;
         }
 
-        /* Share App Button */
         #shareAppBtn {
             background-color: #2ed573;
             color: white;
@@ -241,11 +240,11 @@
             box-shadow: 0 4px 10px rgba(46, 213, 115, 0.4);
             transition: 0.3s;
         }
-        
+
         #shareAppBtn:hover {
             background-color: #26b360;
         }
-        
+
         .divider {
             text-align: center;
             font-size: 12px;
@@ -254,19 +253,17 @@
             border-bottom: 1px solid #eee;
             line-height: 0.1em;
         }
-        
+
         .divider span {
             background: #fff;
             padding: 0 10px;
         }
 
-        /* =========================================
-           6. ADSTERRA BANNER CONTAINER
-        ========================================= */
+        /* 6. ADSTERRA BANNER CONTAINER */
         .ad-container {
             margin-top: 25px;
             text-align: center;
-            min-height: 250px; 
+            min-height: 250px;
             display: flex;
             justify-content: center;
             align-items: center;
@@ -279,7 +276,7 @@
 <body>
 
 <div class="radio-container">
-    
+
     <!-- 1. Header: PAX Radio Logo -->
     <div class="header-logo">
         <img src="App image.png" alt="PAX Radio Logo">
@@ -288,7 +285,7 @@
     <!-- 2. PWA Install & Share Buttons -->
     <button id="installAppBtn">📲 Install PAX App</button>
     <button id="shareAppBtn">📢 Share with Friends</button>
-    
+
     <!-- 3. Favorites Section -->
     <label for="favCountrySelect">🌍 Favorite Countries:</label>
     <select id="favCountrySelect">
@@ -321,14 +318,13 @@
     <div class="logo-container">
         <img id="stationLogo" src="" alt="Radio Station Logo">
         <button id="favBtn">🤍 Save Station</button>
+        <div id="statusMsg"></div>
     </div>
 
     <!-- 7. Audio Player -->
-    <audio id="radioPlayer" controls></audio>
+    <audio id="radioPlayer" controls preload="none"></audio>
 
-    <!-- =========================================
-         8. 💰 ADSTERRA BANNER AD (300x250)
-    ========================================= -->
+    <!-- 8. ADSTERRA BANNER AD (300x250) -->
     <div class="ad-container">
         <script>
             atOptions = {
@@ -348,28 +344,79 @@
      JAVASCRIPT: RADIO LOGIC & FAVORITES
 ========================================= -->
 <script>
+    const API_MIRRORS = [
+        'https://de1.api.radio-browser.info',
+        'https://nl1.api.radio-browser.info',
+        'https://at1.api.radio-browser.info'
+    ];
+
     const countrySelect = document.getElementById('countrySelect');
     const stationSelect = document.getElementById('stationSelect');
     const favSelect = document.getElementById('favSelect');
     const favCountrySelect = document.getElementById('favCountrySelect');
-    
+
     const radioPlayer = document.getElementById('radioPlayer');
     const stationLogo = document.getElementById('stationLogo');
-    
+    const statusMsg = document.getElementById('statusMsg');
+
     const favBtn = document.getElementById('favBtn');
     const favCountryBtn = document.getElementById('favCountryBtn');
     const shareAppBtn = document.getElementById('shareAppBtn');
 
     let favoriteStations = JSON.parse(localStorage.getItem('pax_favorites')) || [];
     let favoriteCountries = JSON.parse(localStorage.getItem('pax_fav_countries')) || [];
-    
-    let currentStation = null; 
+
+    let currentStation = null;
     let currentCountry = null;
 
-    // --- Audio Player Error Handling ---
-    radioPlayer.addEventListener('error', function() {
-        alert("⚠️ This station is currently offline or unreachable. Please try another station.");
-        stationLogo.src = "";
+    function setStatus(message, isError = false) {
+        statusMsg.textContent = message;
+        statusMsg.classList.toggle('error', isError);
+    }
+
+    function getFallbackAvatar(name) {
+        return `https://ui-avatars.com/api/?name=${encodeURIComponent(name || 'PAX')}&background=0d3b26&color=fff&size=512`;
+    }
+
+    async function fetchFromRadioAPI(path) {
+        let lastError;
+        for (const baseUrl of API_MIRRORS) {
+            try {
+                const res = await fetch(`${baseUrl}${path}`);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                return await res.json();
+            } catch (err) {
+                lastError = err;
+            }
+        }
+        throw lastError || new Error('All API mirrors failed');
+    }
+
+    // --- Broken Logo Fallback ---
+    stationLogo.addEventListener('error', () => {
+        if (currentStation && currentStation.name) {
+            const fallback = getFallbackAvatar(currentStation.name);
+            if (stationLogo.src !== fallback) {
+                stationLogo.src = fallback;
+            }
+        }
+    });
+
+    // --- Audio Player Events ---
+    radioPlayer.addEventListener('playing', () => {
+        if (currentStation) {
+            setStatus(`🎵 Now playing: ${currentStation.name}`);
+        }
+    });
+
+    radioPlayer.addEventListener('waiting', () => {
+        if (currentStation) {
+            setStatus('⏳ Buffering...');
+        }
+    });
+
+    radioPlayer.addEventListener('error', () => {
+        setStatus('⚠️ This station is currently offline or unreachable. Try another station.', true);
         stationLogo.style.display = 'none';
         favBtn.style.display = 'none';
     });
@@ -382,7 +429,7 @@
             favSelect.innerHTML = '<option value="">⭐ Select a Favorite Station</option>';
             favoriteStations.forEach((fav, index) => {
                 const option = document.createElement('option');
-                option.value = index; 
+                option.value = index;
                 option.text = fav.name;
                 favSelect.appendChild(option);
             });
@@ -396,7 +443,7 @@
             favCountrySelect.innerHTML = '<option value="">🌍 Select a Favorite Country</option>';
             favoriteCountries.forEach((country) => {
                 const option = document.createElement('option');
-                option.value = country.name; 
+                option.value = country.name;
                 option.text = country.text;
                 favCountrySelect.appendChild(option);
             });
@@ -465,7 +512,7 @@
     // --- SHARE LOGIC ---
     shareAppBtn.addEventListener('click', async () => {
         let shareText = 'Listen to live radio stations from around the world for free on PAX Radio! No downloads needed.';
-        if (typeof currentStation !== 'undefined' && currentStation && currentStation.name) {
+        if (currentStation && currentStation.name) {
             shareText = `I am listening to ${currentStation.name} on PAX Radio! Tune in now for free 🎶🌍`;
         }
         const shareData = {
@@ -477,14 +524,14 @@
             try {
                 await navigator.share(shareData);
             } catch (err) {
-                console.log('User cancelled the share or error:', err);
+                console.log('Share cancelled or failed:', err);
             }
         } else {
             try {
-                await navigator.clipboard.writeText(shareData.text + " " + shareData.url);
-                alert("📢 Link copied to clipboard! Share it with your friends.");
+                await navigator.clipboard.writeText(`${shareData.text} ${shareData.url}`);
+                setStatus('📢 Link copied to clipboard! Share it with your friends.');
             } catch (err) {
-                alert("Please copy this URL to share: " + window.location.href);
+                setStatus('Copy URL: ' + window.location.href);
             }
         }
     });
@@ -492,14 +539,18 @@
     // --- PLAYER LOGIC (MEDIA SESSION API) ---
     function playStation(name, url, logo) {
         currentStation = { name, url, logo };
+        setStatus(`⏳ Connecting to ${name}...`);
+
         radioPlayer.src = url;
-        radioPlayer.play();
+        radioPlayer.play().catch(() => {
+            setStatus('Tap the play button below to start playback.');
+        });
 
-        const displayLogo = (logo && logo.trim() !== "") 
-            ? logo 
-            : `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=random&color=fff&size=512`;
+        const cleanLogo = (logo && logo.trim().startsWith('https://'))
+            ? logo.trim()
+            : getFallbackAvatar(name);
 
-        stationLogo.src = displayLogo;
+        stationLogo.src = cleanLogo;
         stationLogo.style.display = 'block';
         checkFavoriteStationStatus();
 
@@ -509,31 +560,31 @@
                 artist: 'PAX Radio',
                 album: 'Live World Music',
                 artwork: [
-                    { src: displayLogo, sizes: '96x96', type: 'image/png' },
-                    { src: displayLogo, sizes: '512x512', type: 'image/png' }
+                    { src: cleanLogo, sizes: '96x96', type: 'image/png' },
+                    { src: cleanLogo, sizes: '512x512', type: 'image/png' }
                 ]
             });
-            navigator.mediaSession.setActionHandler('play', function() { radioPlayer.play(); });
-            navigator.mediaSession.setActionHandler('pause', function() { radioPlayer.pause(); });
+            navigator.mediaSession.setActionHandler('play', () => radioPlayer.play());
+            navigator.mediaSession.setActionHandler('pause', () => radioPlayer.pause());
         }
     }
 
     favCountrySelect.addEventListener('change', function() {
-        if (this.value !== "") {
+        if (this.value !== '') {
             countrySelect.value = this.value;
             countrySelect.dispatchEvent(new Event('change'));
         }
     });
 
     favSelect.addEventListener('change', function() {
-        if (this.value !== "") {
+        if (this.value !== '') {
             const fav = favoriteStations[this.value];
             playStation(fav.name, fav.url, fav.logo);
-            
+
             countrySelect.selectedIndex = 0;
             currentCountry = null;
             checkFavoriteCountryStatus();
-            
+
             stationSelect.innerHTML = '<option value="">🔒 Playing from Favorites</option>';
             stationSelect.disabled = true;
         }
@@ -545,25 +596,26 @@
         return String.fromCodePoint(...codePoints);
     }
 
-    // --- API FETCH OPERATIONS ---
-    function loadCountries() {
-        fetch('https://de1.api.radio-browser.info/json/countries')
-            .then(response => response.json())
-            .then(data => {
-                countrySelect.innerHTML = '<option value="">-- Select a Country --</option>';
-                data.forEach(country => {
-                    if(country.name && country.stationcount > 0) {
-                        const option = document.createElement('option');
-                        option.value = country.name;
-                        option.text = `${getFlagEmoji(country.iso_3166_1)} ${country.name} (${country.stationcount})`;
-                        countrySelect.appendChild(option);
-                    }
-                });
-            })
-            .catch(error => { countrySelect.innerHTML = '<option value="">❌ Error loading data</option>'; });
+    // --- API FETCH OPERATIONS (WITH MIRROR FALLBACK) ---
+    async function loadCountries() {
+        try {
+            const data = await fetchFromRadioAPI('/json/countries');
+            countrySelect.innerHTML = '<option value="">-- Select a Country --</option>';
+            data.forEach(country => {
+                if (country.name && country.stationcount > 0) {
+                    const option = document.createElement('option');
+                    option.value = country.name;
+                    option.text = `${getFlagEmoji(country.iso_3166_1)} ${country.name} (${country.stationcount})`;
+                    countrySelect.appendChild(option);
+                }
+            });
+        } catch (err) {
+            countrySelect.innerHTML = '<option value="">❌ Error loading data</option>';
+            setStatus('Unable to load countries right now. Please refresh.', true);
+        }
     }
 
-    countrySelect.addEventListener('change', function() {
+    countrySelect.addEventListener('change', async function() {
         const selectedCountryName = this.value;
         const selectedOption = this.options[this.selectedIndex];
         favSelect.selectedIndex = 0;
@@ -573,23 +625,26 @@
             checkFavoriteCountryStatus();
             stationSelect.disabled = false;
             stationSelect.innerHTML = '<option value="">⏳ Loading stations...</option>';
-            
-            fetch(`https://de1.api.radio-browser.info/json/stations/bycountry/${encodeURIComponent(selectedCountryName)}?limit=300&order=clickcount&reverse=true`)
-                .then(response => response.json())
-                .then(stations => {
-                    stationSelect.innerHTML = '<option value="">-- Select a Station --</option>';
-                    stations.forEach(station => {
-                        if (station.name && station.url_resolved) {
-                            const option = document.createElement('option');
-                            option.value = station.url_resolved;
-                            option.text = station.name;
-                            option.setAttribute('data-logo', station.favicon); 
-                            option.setAttribute('data-name', station.name);
-                            stationSelect.appendChild(option);
-                        }
-                    });
-                })
-                .catch(error => { stationSelect.innerHTML = '<option value="">❌ Error loading stations</option>'; });
+
+            try {
+                const stations = await fetchFromRadioAPI(
+                    `/json/stations/bycountry/${encodeURIComponent(selectedCountryName)}?limit=300&order=clickcount&reverse=true`
+                );
+                stationSelect.innerHTML = '<option value="">-- Select a Station --</option>';
+                stations.forEach(station => {
+                    if (station.name && station.url_resolved) {
+                        const option = document.createElement('option');
+                        option.value = station.url_resolved;
+                        option.text = station.name;
+                        option.setAttribute('data-logo', station.favicon || '');
+                        option.setAttribute('data-name', station.name);
+                        stationSelect.appendChild(option);
+                    }
+                });
+            } catch (err) {
+                stationSelect.innerHTML = '<option value="">❌ Error loading stations</option>';
+                setStatus('Failed to load stations for this country.', true);
+            }
         } else {
             currentCountry = null;
             checkFavoriteCountryStatus();
@@ -599,17 +654,21 @@
     });
 
     stationSelect.addEventListener('change', function() {
-        if(this.value) {
+        if (this.value) {
             const selectedOption = this.options[this.selectedIndex];
-            playStation(selectedOption.getAttribute('data-name'), this.value, selectedOption.getAttribute('data-logo'));
+            playStation(
+                selectedOption.getAttribute('data-name'),
+                this.value,
+                selectedOption.getAttribute('data-logo')
+            );
         }
     });
 
-    window.onload = () => {
+    window.addEventListener('load', () => {
         loadCountries();
-        updateFavStationDropdown(); 
+        updateFavStationDropdown();
         updateFavCountryDropdown();
-    };
+    });
 </script>
 
 <!-- =========================================
@@ -619,8 +678,8 @@
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
             navigator.serviceWorker.register('./sw.js')
-                .then(registration => { console.log('PAX Radio PWA ServiceWorker successfully registered! 😎', registration.scope); })
-                .catch(error => { console.log('ServiceWorker registration failed:', error); });
+                .then(registration => console.log('PAX Radio PWA ServiceWorker registered:', registration.scope))
+                .catch(error => console.log('ServiceWorker registration failed:', error));
         });
     }
 
@@ -638,7 +697,6 @@
             deferredPrompt.prompt();
             const { outcome } = await deferredPrompt.userChoice;
             if (outcome === 'accepted') {
-                console.log('User installed PAX Radio!');
                 installAppBtn.style.display = 'none';
             }
             deferredPrompt = null;
@@ -647,12 +705,11 @@
 
     window.addEventListener('appinstalled', () => {
         installAppBtn.style.display = 'none';
-        console.log('App is already installed');
     });
 </script>
 
 <!-- =========================================
-     💰 ADSTERRA SOCIAL BAR AD (Fast Loading)
+     💰 ADSTERRA SOCIAL BAR AD
 ========================================= -->
 <script src="https://pl31224857.profitableratecpmnetwork.com/ae/66/d8/ae66d85a5e6d2efabe9b46486b9fd105.js"></script>
 
