@@ -58,6 +58,7 @@
             padding: 30px;
             border-radius: 25px;
             box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            box-sizing: border-box;
         }
 
         /* 2. HEADER LOGO STYLING */
@@ -259,17 +260,162 @@
             padding: 0 10px;
         }
 
-        /* 6. ADSTERRA BANNER CONTAINER */
-        .ad-container {
+        /* 6. AUREX LIVE SIGNALS CARD (HORIZONTAL ONE-CARD SWIPE) */
+        .signals-card {
             margin-top: 25px;
-            text-align: center;
-            min-height: 250px;
+            background: #f9f7fc;
+            border: 1px solid #e6ddf2;
+            border-radius: 16px;
+            padding: 14px;
+            box-sizing: border-box;
+        }
+
+        .signals-header {
             display: flex;
-            justify-content: center;
+            justify-content: space-between;
             align-items: center;
-            background-color: #fafafa;
+            margin-bottom: 8px;
+        }
+
+        .signals-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #0d3b26;
+        }
+
+        #refreshSignalsBtn {
+            background: #fff;
+            border: 1px solid #d7cce8;
+            color: #0d3b26;
+            border-radius: 8px;
+            padding: 4px 10px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        #refreshSignalsBtn:hover {
+            background: #f0e8fa;
+        }
+
+        .signals-meta {
+            font-size: 11px;
+            color: #666;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .signals-list {
+            display: flex;
+            flex-direction: row;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            gap: 12px;
+            padding-bottom: 4px;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none; /* Firefox */
+        }
+
+        .signals-list::-webkit-scrollbar {
+            display: none; /* Chrome / Safari */
+        }
+
+        .signal-item {
+            flex: 0 0 100%;
+            box-sizing: border-box;
+            scroll-snap-align: start;
+            background: #fff;
             border-radius: 12px;
-            overflow: hidden;
+            padding: 12px 14px;
+            border-left: 4px solid #0d3b26;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+            font-size: 12px;
+            line-height: 1.5;
+            color: #333;
+        }
+
+        .signal-item.bullish {
+            border-left-color: #16a34a;
+        }
+
+        .signal-item.bearish {
+            border-left-color: #dc2626;
+        }
+
+        .signal-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 4px;
+        }
+
+        .signal-symbol {
+            font-weight: 700;
+            font-size: 13px;
+            color: #111;
+        }
+
+        .signal-badge {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 999px;
+            color: #fff;
+        }
+
+        .signal-badge.bullish {
+            background: #16a34a;
+        }
+
+        .signal-badge.bearish {
+            background: #dc2626;
+        }
+
+        .signal-event {
+            font-weight: 600;
+            color: #0d3b26;
+            margin-bottom: 4px;
+        }
+
+        .signal-row {
+            color: #444;
+            font-size: 11.5px;
+        }
+
+        .signal-time {
+            margin-top: 6px;
+            font-size: 10.5px;
+            color: #777;
+        }
+
+        .signals-empty {
+            flex: 0 0 100%;
+            box-sizing: border-box;
+            text-align: center;
+            font-size: 12px;
+            color: #666;
+            padding: 20px 8px;
+            background: #fff;
+            border-radius: 12px;
+        }
+
+        .signals-footer {
+            margin-top: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 11px;
+            color: #666;
+            font-weight: 600;
+        }
+
+        .swipe-hint {
+            color: #0d3b26;
+            opacity: 0.85;
         }
     </style>
 </head>
@@ -324,18 +470,23 @@
     <!-- 7. Audio Player -->
     <audio id="radioPlayer" controls preload="none"></audio>
 
-    <!-- 8. ADSTERRA BANNER AD (300x250) -->
-    <div class="ad-container">
-        <script>
-            atOptions = {
-                'key' : '08cc9b3f8d00023c21f2620bed2d789e',
-                'format' : 'iframe',
-                'height' : 250,
-                'width' : 300,
-                'params' : {}
-            };
-        </script>
-        <script src="https://www.highrevenueformat.com/08cc9b3f8d00023c21f2620bed2d789e/invoke.js"></script>
+    <!-- 8. AUREX SMC SIGNALS (LAST 48 HOURS, ONE-CARD SWIPE) -->
+    <div class="signals-card">
+        <div class="signals-header">
+            <div class="signals-title">📊 AUREX Signals (Last 48h)</div>
+            <button id="refreshSignalsBtn" type="button">↻ Refresh</button>
+        </div>
+        <div class="signals-meta">
+            <span id="signalsSummary">Loading...</span>
+            <span id="signalsUpdated"></span>
+        </div>
+        <div id="signalsList" class="signals-list">
+            <div class="signals-empty">⏳ Fetching signals from bot...</div>
+        </div>
+        <div id="signalsFooter" class="signals-footer" style="display: none;">
+            <span id="signalsCounter">1 / 1</span>
+            <span id="swipeHint" class="swipe-hint">← Swipe →</span>
+        </div>
     </div>
 
 </div>
@@ -350,6 +501,8 @@
         'https://at1.api.radio-browser.info'
     ];
 
+    const SIGNALS_API_URL = 'https://financebot-vijb.onrender.com/signals';
+
     const countrySelect = document.getElementById('countrySelect');
     const stationSelect = document.getElementById('stationSelect');
     const favSelect = document.getElementById('favSelect');
@@ -363,15 +516,33 @@
     const favCountryBtn = document.getElementById('favCountryBtn');
     const shareAppBtn = document.getElementById('shareAppBtn');
 
+    const signalsList = document.getElementById('signalsList');
+    const signalsSummary = document.getElementById('signalsSummary');
+    const signalsUpdated = document.getElementById('signalsUpdated');
+    const signalsFooter = document.getElementById('signalsFooter');
+    const signalsCounter = document.getElementById('signalsCounter');
+    const swipeHint = document.getElementById('swipeHint');
+    const refreshSignalsBtn = document.getElementById('refreshSignalsBtn');
+
     let favoriteStations = JSON.parse(localStorage.getItem('pax_favorites')) || [];
     let favoriteCountries = JSON.parse(localStorage.getItem('pax_fav_countries')) || [];
 
     let currentStation = null;
     let currentCountry = null;
+    let totalSignals = 0;
 
     function setStatus(message, isError = false) {
         statusMsg.textContent = message;
         statusMsg.classList.toggle('error', isError);
+    }
+
+    function escapeHtml(value) {
+        return String(value ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
     }
 
     function getFallbackAvatar(name) {
@@ -664,10 +835,76 @@
         }
     });
 
+    // --- AUREX SIGNALS COUNTER ON HORIZONTAL SWIPE ---
+    signalsList.addEventListener('scroll', () => {
+        if (totalSignals <= 0) return;
+        const cardWidth = signalsList.clientWidth + 12; // 12px gap
+        if (cardWidth <= 0) return;
+        const idx = Math.min(totalSignals, Math.max(1, Math.round(signalsList.scrollLeft / cardWidth) + 1));
+        signalsCounter.textContent = `${idx} / ${totalSignals}`;
+    }, { passive: true });
+
+    // --- AUREX SIGNALS LOADER (LAST 48 HOURS) ---
+    async function loadSignals() {
+        try {
+            const res = await fetch(`${SIGNALS_API_URL}?t=${Date.now()}`, { cache: 'no-store' });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json();
+
+            const signals = Array.isArray(data.signals) ? data.signals : [];
+            const bull = Number(data.bullish_symbols || 0);
+            const bear = Number(data.bearish_symbols || 0);
+            totalSignals = signals.length;
+
+            signalsSummary.textContent = `Alerts: ${totalSignals} | 🟢 ${bull} Bullish | 🔴 ${bear} Bearish`;
+            signalsUpdated.textContent = data.updated_at ? `Updated: ${data.updated_at}` : '';
+
+            if (totalSignals === 0) {
+                signalsList.innerHTML = '<div class="signals-empty">No alerts recorded in the last 48 hours yet.</div>';
+                signalsFooter.style.display = 'none';
+                return;
+            }
+
+            signalsList.innerHTML = signals.map(sig => {
+                const isBull = String(sig.bias).toUpperCase() === 'BULLISH';
+                const cls = isBull ? 'bullish' : 'bearish';
+                return `
+                    <div class="signal-item ${cls}">
+                        <div class="signal-top">
+                            <span class="signal-symbol">${escapeHtml(sig.symbol)}</span>
+                            <span class="signal-badge ${cls}">${escapeHtml(sig.bias)}</span>
+                        </div>
+                        <div class="signal-event">${escapeHtml(sig.event)} · ${escapeHtml(sig.timeframe)}</div>
+                        <div class="signal-row"><b>Close:</b> ${escapeHtml(sig.close)}</div>
+                        <div class="signal-row"><b>${escapeHtml(sig.strong_label)}:</b> ${escapeHtml(sig.strong_level)}</div>
+                        <div class="signal-row"><b>${escapeHtml(sig.weak_label)}:</b> ${escapeHtml(sig.weak_level)}</div>
+                        <div class="signal-row"><b>${escapeHtml(sig.vwap_label)}:</b> ${escapeHtml(sig.vwap_value)} (${escapeHtml(sig.vwap_slope)})</div>
+                        <div class="signal-row"><b>${escapeHtml(sig.ema_label)}:</b> ${escapeHtml(sig.ema_value)} (${escapeHtml(sig.ema_slope)})</div>
+                        <div class="signal-time">🕯️ ${escapeHtml(sig.candle_time_ist)}</div>
+                    </div>
+                `;
+            }).join('');
+
+            signalsList.scrollLeft = 0;
+            signalsFooter.style.display = 'flex';
+            signalsCounter.textContent = `1 / ${totalSignals}`;
+            swipeHint.style.visibility = totalSignals > 1 ? 'visible' : 'hidden';
+        } catch (err) {
+            totalSignals = 0;
+            signalsSummary.textContent = 'Connection error';
+            signalsFooter.style.display = 'none';
+            signalsList.innerHTML = '<div class="signals-empty">⚠️ Could not load signals right now. Tap Refresh to retry.</div>';
+        }
+    }
+
+    refreshSignalsBtn.addEventListener('click', loadSignals);
+
     window.addEventListener('load', () => {
         loadCountries();
         updateFavStationDropdown();
         updateFavCountryDropdown();
+        loadSignals();
+        setInterval(loadSignals, 120000); // Auto-refresh every 2 minutes
     });
 </script>
 
@@ -707,11 +944,6 @@
         installAppBtn.style.display = 'none';
     });
 </script>
-
-<!-- =========================================
-     💰 ADSTERRA SOCIAL BAR AD
-========================================= -->
-<script src="https://pl31224857.profitableratecpmnetwork.com/ae/66/d8/ae66d85a5e6d2efabe9b46486b9fd105.js"></script>
 
 </body>
 </html>
