@@ -386,6 +386,34 @@
             font-size: 11.5px;
         }
 
+        .signal-atr-box {
+            margin: 6px 0;
+            padding: 5px 8px;
+            border-radius: 8px;
+            background: #f4f1fa;
+            font-size: 11px;
+            color: #2c2046;
+            font-weight: 600;
+        }
+
+        .signal-ai-box {
+            margin-top: 8px;
+            padding: 8px 10px;
+            border-radius: 8px;
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            font-size: 11px;
+            line-height: 1.45;
+            color: #14532d;
+            white-space: pre-line;
+        }
+
+        .signal-ai-title {
+            font-weight: 700;
+            margin-bottom: 3px;
+            color: #0d3b26;
+        }
+
         .signal-time {
             margin-top: 6px;
             font-size: 10.5px;
@@ -887,7 +915,7 @@
         signalsCounter.textContent = `${idx} / ${totalSignals}`;
     }, { passive: true });
 
-    // --- AUREX SIGNALS LOADER (LAST 48 HOURS) ---
+    // --- AUREX SIGNALS LOADER (LAST 48 HOURS + ADAPTIVE ATR + GEMINI AI) ---
     async function loadSignals() {
         try {
             const res = await fetch(`${SIGNALS_API_URL}?t=${Date.now()}`, { cache: 'no-store' });
@@ -895,9 +923,15 @@
             const data = await res.json();
 
             const signals = Array.isArray(data.signals) ? data.signals : [];
-            const bull = Number(data.bullish_symbols || 0);
-            const bear = Number(data.bearish_symbols || 0);
             totalSignals = signals.length;
+
+            // Auto-calculate Bullish / Bearish counts if backend omits them
+            const bull = Number.isFinite(Number(data.bullish_symbols))
+                ? Number(data.bullish_symbols)
+                : signals.filter(s => String(s.bias).toUpperCase() === 'BULLISH').length;
+            const bear = Number.isFinite(Number(data.bearish_symbols))
+                ? Number(data.bearish_symbols)
+                : signals.filter(s => String(s.bias).toUpperCase() === 'BEARISH').length;
 
             signalsSummary.textContent = `Alerts: ${totalSignals} | 🟢 ${bull} Bullish | 🔴 ${bear} Bearish`;
             signalsUpdated.textContent = data.updated_at ? `Updated: ${data.updated_at}` : '';
@@ -911,10 +945,41 @@
             signalsList.innerHTML = signals.map(sig => {
                 const isBull = String(sig.bias).toUpperCase() === 'BULLISH';
                 const cls = isBull ? 'bullish' : 'bearish';
-                const isIST = !sig.exchange_timezone || sig.exchange_timezone === 'Asia/Kolkata';
-                const candleTimeDisplay = (!isIST && sig.candle_time_local)
-                    ? `${escapeHtml(sig.candle_time_local)} (${escapeHtml(sig.candle_time_ist)})`
-                    : escapeHtml(sig.candle_time_ist || sig.candle_time_local || 'N/A');
+
+                // Local Exchange Time + IST fallback handling
+                const candleTimeDisplay = sig.candle_time_display
+                    ? escapeHtml(sig.candle_time_display)
+                    : (sig.candle_time_local && sig.candle_time_ist && sig.candle_time_local !== sig.candle_time_ist
+                        ? `${escapeHtml(sig.candle_time_local)} (${escapeHtml(sig.candle_time_ist)})`
+                        : escapeHtml(sig.candle_time_ist || sig.candle_time_local || 'N/A'));
+
+                // Safe generic labels
+                const vwapLabel = sig.vwap_label || 'VWAP/TWAP';
+                const emaLabel = sig.ema_label || 'EMA';
+
+                const strongRow = (sig.strong_label && sig.strong_level)
+                    ? `<div class="signal-row"><b>${escapeHtml(sig.strong_label)}:</b> ${escapeHtml(sig.strong_level)}</div>`
+                    : '';
+                const weakRow = (sig.weak_label && sig.weak_level)
+                    ? `<div class="signal-row"><b>${escapeHtml(sig.weak_label)}:</b> ${escapeHtml(sig.weak_level)}</div>`
+                    : '';
+
+                const vwapRow = sig.vwap_value
+                    ? `<div class="signal-row"><b>${escapeHtml(vwapLabel)}:</b> ${escapeHtml(sig.vwap_value)}${sig.vwap_slope ? ` (${escapeHtml(sig.vwap_slope)})` : ''}</div>`
+                    : '';
+                const emaRow = sig.ema_value
+                    ? `<div class="signal-row"><b>${escapeHtml(emaLabel)}:</b> ${escapeHtml(sig.ema_value)}${sig.ema_slope ? ` (${escapeHtml(sig.ema_slope)})` : ''}</div>`
+                    : '';
+
+                const hasAtr = sig.max_abs_atr !== undefined && sig.max_abs_atr !== null;
+                const hasThr = sig.dynamic_threshold_atr !== undefined && sig.dynamic_threshold_atr !== null;
+                const atrBox = (hasAtr || hasThr)
+                    ? `<div class="signal-atr-box">📏 Adaptive ATR: ${hasAtr ? `${escapeHtml(sig.max_abs_atr)} ATR` : 'N/A'}${hasThr ? ` | 98th Pct: ${escapeHtml(sig.dynamic_threshold_atr)} ATR` : ''}</div>`
+                    : '';
+
+                const aiBox = sig.ai_analysis
+                    ? `<div class="signal-ai-box"><div class="signal-ai-title">🤖 Gemini Grounded AI + Backtest</div>${escapeHtml(sig.ai_analysis)}</div>`
+                    : '';
 
                 return `
                     <div class="signal-item ${cls}">
@@ -924,10 +989,12 @@
                         </div>
                         <div class="signal-event">${escapeHtml(sig.event)} · ${escapeHtml(sig.timeframe)}</div>
                         <div class="signal-row"><b>Close:</b> ${escapeHtml(sig.close)}</div>
-                        <div class="signal-row"><b>${escapeHtml(sig.strong_label)}:</b> ${escapeHtml(sig.strong_level)}</div>
-                        <div class="signal-row"><b>${escapeHtml(sig.weak_label)}:</b> ${escapeHtml(sig.weak_level)}</div>
-                        <div class="signal-row"><b>${escapeHtml(sig.vwap_label)}:</b> ${escapeHtml(sig.vwap_value)} (${escapeHtml(sig.vwap_slope)})</div>
-                        <div class="signal-row"><b>${escapeHtml(sig.ema_label)}:</b> ${escapeHtml(sig.ema_value)} (${escapeHtml(sig.ema_slope)})</div>
+                        ${strongRow}
+                        ${weakRow}
+                        ${vwapRow}
+                        ${emaRow}
+                        ${atrBox}
+                        ${aiBox}
                         <div class="signal-time">🕯️ ${candleTimeDisplay}</div>
                     </div>
                 `;
