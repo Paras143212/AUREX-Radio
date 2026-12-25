@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pax-radio-v13';
+const CACHE_NAME = 'pax-radio-v14';
 const urlsToCache = [
   './',
   './index.html',
