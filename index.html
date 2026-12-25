@@ -911,6 +911,11 @@
             signalsList.innerHTML = signals.map(sig => {
                 const isBull = String(sig.bias).toUpperCase() === 'BULLISH';
                 const cls = isBull ? 'bullish' : 'bearish';
+                const isIST = !sig.exchange_timezone || sig.exchange_timezone === 'Asia/Kolkata';
+                const candleTimeDisplay = (!isIST && sig.candle_time_local)
+                    ? `${escapeHtml(sig.candle_time_local)} (${escapeHtml(sig.candle_time_ist)})`
+                    : escapeHtml(sig.candle_time_ist || sig.candle_time_local || 'N/A');
+
                 return `
                     <div class="signal-item ${cls}">
                         <div class="signal-top">
@@ -923,7 +928,7 @@
                         <div class="signal-row"><b>${escapeHtml(sig.weak_label)}:</b> ${escapeHtml(sig.weak_level)}</div>
                         <div class="signal-row"><b>${escapeHtml(sig.vwap_label)}:</b> ${escapeHtml(sig.vwap_value)} (${escapeHtml(sig.vwap_slope)})</div>
                         <div class="signal-row"><b>${escapeHtml(sig.ema_label)}:</b> ${escapeHtml(sig.ema_value)} (${escapeHtml(sig.ema_slope)})</div>
-                        <div class="signal-time">🕯️ ${escapeHtml(sig.candle_time_ist)}</div>
+                        <div class="signal-time">🕯️ ${candleTimeDisplay}</div>
                     </div>
                 `;
             }).join('');
