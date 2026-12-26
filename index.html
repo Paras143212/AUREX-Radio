@@ -345,6 +345,14 @@
             border-left-color: #dc2626;
         }
 
+        .signal-item.high-zone {
+            border-left-color: #f97316;
+        }
+
+        .signal-item.low-zone {
+            border-left-color: #0284c7;
+        }
+
         .signal-top {
             display: flex;
             justify-content: space-between;
@@ -357,6 +365,14 @@
             font-weight: 700;
             font-size: 13px;
             color: #111;
+        }
+
+        .signal-badges {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
         }
 
         .signal-badge {
@@ -375,6 +391,14 @@
             background: #dc2626;
         }
 
+        .signal-badge.zone-high {
+            background: #f97316;
+        }
+
+        .signal-badge.zone-low {
+            background: #0284c7;
+        }
+
         .signal-event {
             font-weight: 600;
             color: #0d3b26;
@@ -388,10 +412,11 @@
 
         .signal-atr-box {
             margin: 6px 0;
-            padding: 5px 8px;
+            padding: 6px 8px;
             border-radius: 8px;
             background: #f4f1fa;
             font-size: 11px;
+            line-height: 1.45;
             color: #2c2046;
             font-weight: 600;
         }
@@ -915,7 +940,7 @@
         signalsCounter.textContent = `${idx} / ${totalSignals}`;
     }, { passive: true });
 
-    // --- AUREX SIGNALS LOADER (LAST 48 HOURS + ADAPTIVE ATR + GEMINI AI) ---
+    // --- AUREX SIGNALS LOADER (LAST 48 HOURS + RANGE 20%/80% + MAX/AVG/MIN + GEMINI AI) ---
     async function loadSignals() {
         try {
             const res = await fetch(`${SIGNALS_API_URL}?t=${Date.now()}`, { cache: 'no-store' });
@@ -944,7 +969,19 @@
 
             signalsList.innerHTML = signals.map(sig => {
                 const isBull = String(sig.bias).toUpperCase() === 'BULLISH';
-                const cls = isBull ? 'bullish' : 'bearish';
+                const biasCls = isBull ? 'bullish' : 'bearish';
+
+                // Range 20% / 80% Stretch Zone Badge
+                const zone = String(sig.stretch_zone || 'NORMAL').toUpperCase();
+                let zoneCls = '';
+                let zoneBadge = '';
+                if (zone === 'HIGH_OVEREXTENDED') {
+                    zoneCls = 'high-zone';
+                    zoneBadge = `<span class="signal-badge zone-high">HIGH 80%</span>`;
+                } else if (zone === 'LOW_SQUEEZE') {
+                    zoneCls = 'low-zone';
+                    zoneBadge = `<span class="signal-badge zone-low">LOW 20%</span>`;
+                }
 
                 // Local Exchange Time + IST fallback handling
                 const candleTimeDisplay = sig.candle_time_display
@@ -971,21 +1008,39 @@
                     ? `<div class="signal-row"><b>${escapeHtml(emaLabel)}:</b> ${escapeHtml(sig.ema_value)}${sig.ema_slope ? ` (${escapeHtml(sig.ema_slope)})` : ''}</div>`
                     : '';
 
-                const hasAtr = sig.max_abs_atr !== undefined && sig.max_abs_atr !== null;
-                const hasThr = sig.dynamic_threshold_atr !== undefined && sig.dynamic_threshold_atr !== null;
-                const atrBox = (hasAtr || hasThr)
-                    ? `<div class="signal-atr-box">📏 Adaptive ATR: ${hasAtr ? `${escapeHtml(sig.max_abs_atr)} ATR` : 'N/A'}${hasThr ? ` | 98th Pct: ${escapeHtml(sig.dynamic_threshold_atr)} ATR` : ''}</div>`
+                // Adaptive ATR + Max / Avg / Min + 20% / 80% Triggers
+                const hasVal = v => v !== undefined && v !== null;
+                const atrLines = [];
+                if (hasVal(sig.max_abs_atr)) {
+                    atrLines.push(`📏 Current Stretch: ${escapeHtml(sig.max_abs_atr)} ATR`);
+                }
+                if (hasVal(sig.hist_max_atr) || hasVal(sig.hist_avg_atr) || hasVal(sig.hist_min_atr)) {
+                    const maxTxt = hasVal(sig.hist_max_atr) ? `${escapeHtml(sig.hist_max_atr)}` : 'N/A';
+                    const avgTxt = hasVal(sig.hist_avg_atr) ? `${escapeHtml(sig.hist_avg_atr)}` : 'N/A';
+                    const minTxt = hasVal(sig.hist_min_atr) ? `${escapeHtml(sig.hist_min_atr)}` : 'N/A';
+                    atrLines.push(`Max: ${maxTxt} | Avg: ${avgTxt} | Min: ${minTxt} ATR`);
+                }
+                if (hasVal(sig.low_trigger_atr) || hasVal(sig.high_trigger_atr)) {
+                    const lowTxt = hasVal(sig.low_trigger_atr) ? `${escapeHtml(sig.low_trigger_atr)}` : 'N/A';
+                    const highTxt = hasVal(sig.high_trigger_atr) ? `${escapeHtml(sig.high_trigger_atr)}` : 'N/A';
+                    atrLines.push(`20%/80%: Low ≤ ${lowTxt} | High ≥ ${highTxt} ATR`);
+                }
+                const atrBox = atrLines.length > 0
+                    ? `<div class="signal-atr-box">${atrLines.join('<br>')}</div>`
                     : '';
 
                 const aiBox = sig.ai_analysis
-                    ? `<div class="signal-ai-box"><div class="signal-ai-title">🤖 Gemini Grounded AI + Backtest</div>${escapeHtml(sig.ai_analysis)}</div>`
+                    ? `<div class="signal-ai-box"><div class="signal-ai-title">🤖 Gemini Grounded AI + Stats</div>${escapeHtml(sig.ai_analysis)}</div>`
                     : '';
 
                 return `
-                    <div class="signal-item ${cls}">
+                    <div class="signal-item ${biasCls} ${zoneCls}">
                         <div class="signal-top">
                             <span class="signal-symbol">${escapeHtml(sig.symbol)}</span>
-                            <span class="signal-badge ${cls}">${escapeHtml(sig.bias)}</span>
+                            <div class="signal-badges">
+                                ${zoneBadge}
+                                <span class="signal-badge ${biasCls}">${escapeHtml(sig.bias)}</span>
+                            </div>
                         </div>
                         <div class="signal-event">${escapeHtml(sig.event)} · ${escapeHtml(sig.timeframe)}</div>
                         <div class="signal-row"><b>Close:</b> ${escapeHtml(sig.close)}</div>
