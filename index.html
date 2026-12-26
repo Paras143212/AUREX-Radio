@@ -410,6 +410,14 @@
             font-size: 11.5px;
         }
 
+        .signal-level-time {
+            color: #777;
+            font-size: 10.5px;
+            font-style: italic;
+            padding-left: 10px;
+            margin-bottom: 3px;
+        }
+
         .signal-atr-box {
             margin: 6px 0;
             padding: 6px 8px;
@@ -940,7 +948,7 @@
         signalsCounter.textContent = `${idx} / ${totalSignals}`;
     }, { passive: true });
 
-    // --- AUREX SIGNALS LOADER (LAST 48 HOURS + RANGE 20%/80% + MAX/AVG/MIN + GEMINI AI) ---
+    // --- AUREX SIGNALS LOADER (LAST 48 HOURS + AVG 20%/80% + STRONG/WEAK TIMES + GEMINI AI) ---
     async function loadSignals() {
         try {
             const res = await fetch(`${SIGNALS_API_URL}?t=${Date.now()}`, { cache: 'no-store' });
@@ -971,7 +979,7 @@
                 const isBull = String(sig.bias).toUpperCase() === 'BULLISH';
                 const biasCls = isBull ? 'bullish' : 'bearish';
 
-                // Range 20% / 80% Stretch Zone Badge
+                // Range Avg 20% / 80% Stretch Zone Badge
                 const zone = String(sig.stretch_zone || 'NORMAL').toUpperCase();
                 let zoneCls = '';
                 let zoneBadge = '';
@@ -994,11 +1002,18 @@
                 const vwapLabel = sig.vwap_label || 'VWAP/TWAP';
                 const emaLabel = sig.ema_label || 'EMA';
 
+                const strongTimeLine = sig.strong_time
+                    ? `<div class="signal-level-time">↳ ${escapeHtml(sig.strong_time)}</div>`
+                    : '';
+                const weakTimeLine = sig.weak_time
+                    ? `<div class="signal-level-time">↳ ${escapeHtml(sig.weak_time)}</div>`
+                    : '';
+
                 const strongRow = (sig.strong_label && sig.strong_level)
-                    ? `<div class="signal-row"><b>${escapeHtml(sig.strong_label)}:</b> ${escapeHtml(sig.strong_level)}</div>`
+                    ? `<div class="signal-row"><b>${escapeHtml(sig.strong_label)}:</b> ${escapeHtml(sig.strong_level)}</div>${strongTimeLine}`
                     : '';
                 const weakRow = (sig.weak_label && sig.weak_level)
-                    ? `<div class="signal-row"><b>${escapeHtml(sig.weak_label)}:</b> ${escapeHtml(sig.weak_level)}</div>`
+                    ? `<div class="signal-row"><b>${escapeHtml(sig.weak_label)}:</b> ${escapeHtml(sig.weak_level)}</div>${weakTimeLine}`
                     : '';
 
                 const vwapRow = sig.vwap_value
@@ -1008,7 +1023,7 @@
                     ? `<div class="signal-row"><b>${escapeHtml(emaLabel)}:</b> ${escapeHtml(sig.ema_value)}${sig.ema_slope ? ` (${escapeHtml(sig.ema_slope)})` : ''}</div>`
                     : '';
 
-                // Adaptive ATR + Max / Avg / Min + 20% / 80% Triggers
+                // Adaptive ATR + Max / Avg / Min + Avg 20% / 80% Triggers
                 const hasVal = v => v !== undefined && v !== null;
                 const atrLines = [];
                 if (hasVal(sig.max_abs_atr)) {
@@ -1023,7 +1038,7 @@
                 if (hasVal(sig.low_trigger_atr) || hasVal(sig.high_trigger_atr)) {
                     const lowTxt = hasVal(sig.low_trigger_atr) ? `${escapeHtml(sig.low_trigger_atr)}` : 'N/A';
                     const highTxt = hasVal(sig.high_trigger_atr) ? `${escapeHtml(sig.high_trigger_atr)}` : 'N/A';
-                    atrLines.push(`20%/80%: Low ≤ ${lowTxt} | High ≥ ${highTxt} ATR`);
+                    atrLines.push(`Avg 20%/80%: Low ≤ ${lowTxt} | High ≥ ${highTxt} ATR`);
                 }
                 const atrBox = atrLines.length > 0
                     ? `<div class="signal-atr-box">${atrLines.join('<br>')}</div>`
