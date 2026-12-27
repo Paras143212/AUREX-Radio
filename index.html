@@ -260,7 +260,7 @@
             padding: 0 10px;
         }
 
-        /* 6. AUREX LIVE SIGNALS CARD (HORIZONTAL ONE-CARD SWIPE) */
+        /* 6. AUREX SMC SIGNALS CARD (HORIZONTAL ONE-CARD SWIPE) */
         .signals-card {
             margin-top: 25px;
             background: #f9f7fc;
@@ -316,11 +316,11 @@
             gap: 12px;
             padding-bottom: 4px;
             -webkit-overflow-scrolling: touch;
-            scrollbar-width: none; /* Firefox */
+            scrollbar-width: none;
         }
 
         .signals-list::-webkit-scrollbar {
-            display: none; /* Chrome / Safari */
+            display: none;
         }
 
         .signal-item {
@@ -345,14 +345,6 @@
             border-left-color: #dc2626;
         }
 
-        .signal-item.high-zone {
-            border-left-color: #f97316;
-        }
-
-        .signal-item.low-zone {
-            border-left-color: #0284c7;
-        }
-
         .signal-top {
             display: flex;
             justify-content: space-between;
@@ -365,14 +357,6 @@
             font-weight: 700;
             font-size: 13px;
             color: #111;
-        }
-
-        .signal-badges {
-            display: flex;
-            align-items: center;
-            gap: 4px;
-            flex-wrap: wrap;
-            justify-content: flex-end;
         }
 
         .signal-badge {
@@ -391,23 +375,15 @@
             background: #dc2626;
         }
 
-        .signal-badge.zone-high {
-            background: #f97316;
-        }
-
-        .signal-badge.zone-low {
-            background: #0284c7;
-        }
-
         .signal-event {
             font-weight: 600;
             color: #0d3b26;
-            margin-bottom: 4px;
+            margin-bottom: 6px;
         }
 
         .signal-row {
-            color: #444;
-            font-size: 11.5px;
+            color: #333;
+            font-size: 12px;
         }
 
         .signal-level-time {
@@ -415,40 +391,13 @@
             font-size: 10.5px;
             font-style: italic;
             padding-left: 10px;
-            margin-bottom: 3px;
-        }
-
-        .signal-atr-box {
-            margin: 6px 0;
-            padding: 6px 8px;
-            border-radius: 8px;
-            background: #f4f1fa;
-            font-size: 11px;
-            line-height: 1.45;
-            color: #2c2046;
-            font-weight: 600;
-        }
-
-        .signal-ai-box {
-            margin-top: 8px;
-            padding: 8px 10px;
-            border-radius: 8px;
-            background: #f0fdf4;
-            border: 1px solid #bbf7d0;
-            font-size: 11px;
-            line-height: 1.45;
-            color: #14532d;
-            white-space: pre-line;
-        }
-
-        .signal-ai-title {
-            font-weight: 700;
-            margin-bottom: 3px;
-            color: #0d3b26;
+            margin-bottom: 4px;
         }
 
         .signal-time {
-            margin-top: 6px;
+            margin-top: 8px;
+            padding-top: 6px;
+            border-top: 1px solid #f0ecf7;
             font-size: 10.5px;
             color: #777;
         }
@@ -566,10 +515,10 @@
     <!-- 7. Audio Player -->
     <audio id="radioPlayer" controls preload="none"></audio>
 
-    <!-- 8. AUREX SMC SIGNALS (LAST 48 HOURS, ONE-CARD SWIPE) -->
+    <!-- 8. AUREX SMC SIGNALS (LAST 48 HOURS, 60s AUTO-REFRESH) -->
     <div class="signals-card">
         <div class="signals-header">
-            <div class="signals-title">📊 AUREX Signals (Last 48h)</div>
+            <div class="signals-title">📊 AUREX SMC Signals (48h)</div>
             <button id="refreshSignalsBtn" type="button">↻ Refresh</button>
         </div>
         <div class="signals-meta">
@@ -577,7 +526,7 @@
             <span id="signalsUpdated"></span>
         </div>
         <div id="signalsList" class="signals-list">
-            <div class="signals-empty">⏳ Fetching signals from bot...</div>
+            <div class="signals-empty">⏳ Fetching signals...</div>
         </div>
         <div id="signalsFooter" class="signals-footer" style="display: none;">
             <span id="signalsCounter">1 / 1</span>
@@ -596,7 +545,7 @@
 </div>
 
 <!-- =========================================
-     JAVASCRIPT: RADIO LOGIC & FAVORITES
+     JAVASCRIPT: RADIO LOGIC & SMC SIGNALS
 ========================================= -->
 <script>
     const API_MIRRORS = [
@@ -606,6 +555,7 @@
     ];
 
     const SIGNALS_API_URL = 'https://financebot-vijb.onrender.com/signals';
+    const AUTO_REFRESH_MS = 60000; // 60 seconds
 
     const countrySelect = document.getElementById('countrySelect');
     const stationSelect = document.getElementById('stationSelect');
@@ -667,7 +617,6 @@
         throw lastError || new Error('All API mirrors failed');
     }
 
-    // --- Broken Logo Fallback ---
     stationLogo.addEventListener('error', () => {
         if (currentStation && currentStation.name) {
             const fallback = getFallbackAvatar(currentStation.name);
@@ -677,17 +626,12 @@
         }
     });
 
-    // --- Audio Player Events ---
     radioPlayer.addEventListener('playing', () => {
-        if (currentStation) {
-            setStatus(`🎵 Now playing: ${currentStation.name}`);
-        }
+        if (currentStation) setStatus(`🎵 Now playing: ${currentStation.name}`);
     });
 
     radioPlayer.addEventListener('waiting', () => {
-        if (currentStation) {
-            setStatus('⏳ Buffering...');
-        }
+        if (currentStation) setStatus('⏳ Buffering...');
     });
 
     radioPlayer.addEventListener('error', () => {
@@ -696,7 +640,6 @@
         favBtn.style.display = 'none';
     });
 
-    // --- FAVORITE DROPDOWN UPDATERS ---
     function updateFavStationDropdown() {
         if (favoriteStations.length === 0) {
             favSelect.innerHTML = '<option value="">No favorite stations saved 🤍</option>';
@@ -725,17 +668,11 @@
         }
     }
 
-    // --- CHECK FAVORITE STATUS ---
     function checkFavoriteStationStatus() {
         if (!currentStation) return;
         const isSaved = favoriteStations.some(f => f.url === currentStation.url);
-        if (isSaved) {
-            favBtn.innerHTML = '❤️ Station Saved';
-            favBtn.classList.add('saved');
-        } else {
-            favBtn.innerHTML = '🤍 Save Station';
-            favBtn.classList.remove('saved');
-        }
+        favBtn.innerHTML = isSaved ? '❤️ Station Saved' : '🤍 Save Station';
+        favBtn.classList.toggle('saved', isSaved);
         favBtn.style.display = 'block';
     }
 
@@ -748,24 +685,15 @@
         }
         favCountryBtn.disabled = false;
         const isSaved = favoriteCountries.some(c => c.name === currentCountry.name);
-        if (isSaved) {
-            favCountryBtn.innerHTML = '❤️';
-            favCountryBtn.classList.add('saved');
-        } else {
-            favCountryBtn.innerHTML = '🤍';
-            favCountryBtn.classList.remove('saved');
-        }
+        favCountryBtn.innerHTML = isSaved ? '❤️' : '🤍';
+        favCountryBtn.classList.toggle('saved', isSaved);
     }
 
-    // --- FAVORITE BUTTON CLICK EVENTS ---
     favBtn.addEventListener('click', () => {
         if (!currentStation) return;
-        const existingIndex = favoriteStations.findIndex(f => f.url === currentStation.url);
-        if (existingIndex > -1) {
-            favoriteStations.splice(existingIndex, 1);
-        } else {
-            favoriteStations.push(currentStation);
-        }
+        const idx = favoriteStations.findIndex(f => f.url === currentStation.url);
+        if (idx > -1) favoriteStations.splice(idx, 1);
+        else favoriteStations.push(currentStation);
         localStorage.setItem('pax_favorites', JSON.stringify(favoriteStations));
         updateFavStationDropdown();
         checkFavoriteStationStatus();
@@ -773,34 +701,22 @@
 
     favCountryBtn.addEventListener('click', () => {
         if (!currentCountry) return;
-        const existingIndex = favoriteCountries.findIndex(c => c.name === currentCountry.name);
-        if (existingIndex > -1) {
-            favoriteCountries.splice(existingIndex, 1);
-        } else {
-            favoriteCountries.push(currentCountry);
-        }
+        const idx = favoriteCountries.findIndex(c => c.name === currentCountry.name);
+        if (idx > -1) favoriteCountries.splice(idx, 1);
+        else favoriteCountries.push(currentCountry);
         localStorage.setItem('pax_fav_countries', JSON.stringify(favoriteCountries));
         updateFavCountryDropdown();
         checkFavoriteCountryStatus();
     });
 
-    // --- SHARE LOGIC ---
     shareAppBtn.addEventListener('click', async () => {
         let shareText = 'Listen to live radio stations from around the world for free on PAX Radio! No downloads needed.';
         if (currentStation && currentStation.name) {
             shareText = `I am listening to ${currentStation.name} on PAX Radio! Tune in now for free 🎶🌍`;
         }
-        const shareData = {
-            title: 'PAX Radio - Live World Music',
-            text: shareText,
-            url: window.location.href
-        };
+        const shareData = { title: 'PAX Radio - Live World Music', text: shareText, url: window.location.href };
         if (navigator.share) {
-            try {
-                await navigator.share(shareData);
-            } catch (err) {
-                console.log('Share cancelled or failed:', err);
-            }
+            try { await navigator.share(shareData); } catch (err) { console.log('Share cancelled:', err); }
         } else {
             try {
                 await navigator.clipboard.writeText(`${shareData.text} ${shareData.url}`);
@@ -811,20 +727,13 @@
         }
     });
 
-    // --- PLAYER LOGIC (MEDIA SESSION API) ---
     function playStation(name, url, logo) {
         currentStation = { name, url, logo };
         setStatus(`⏳ Connecting to ${name}...`);
-
         radioPlayer.src = url;
-        radioPlayer.play().catch(() => {
-            setStatus('Tap the play button below to start playback.');
-        });
+        radioPlayer.play().catch(() => setStatus('Tap the play button below to start playback.'));
 
-        const cleanLogo = (logo && logo.trim().startsWith('https://'))
-            ? logo.trim()
-            : getFallbackAvatar(name);
-
+        const cleanLogo = (logo && logo.trim().startsWith('https://')) ? logo.trim() : getFallbackAvatar(name);
         stationLogo.src = cleanLogo;
         stationLogo.style.display = 'block';
         checkFavoriteStationStatus();
@@ -855,11 +764,9 @@
         if (this.value !== '') {
             const fav = favoriteStations[this.value];
             playStation(fav.name, fav.url, fav.logo);
-
             countrySelect.selectedIndex = 0;
             currentCountry = null;
             checkFavoriteCountryStatus();
-
             stationSelect.innerHTML = '<option value="">🔒 Playing from Favorites</option>';
             stationSelect.disabled = true;
         }
@@ -867,11 +774,10 @@
 
     function getFlagEmoji(countryCode) {
         if (!countryCode) return '🌍';
-        const codePoints = countryCode.toUpperCase().split('').map(char => 127397 + char.charCodeAt());
+        const codePoints = countryCode.toUpperCase().split('').map(c => 127397 + c.charCodeAt());
         return String.fromCodePoint(...codePoints);
     }
 
-    // --- API FETCH OPERATIONS (WITH MIRROR FALLBACK) ---
     async function loadCountries() {
         try {
             const data = await fetchFromRadioAPI('/json/countries');
@@ -900,7 +806,6 @@
             checkFavoriteCountryStatus();
             stationSelect.disabled = false;
             stationSelect.innerHTML = '<option value="">⏳ Loading stations...</option>';
-
             try {
                 const stations = await fetchFromRadioAPI(
                     `/json/stations/bycountry/${encodeURIComponent(selectedCountryName)}?limit=300&order=clickcount&reverse=true`
@@ -930,25 +835,21 @@
 
     stationSelect.addEventListener('change', function() {
         if (this.value) {
-            const selectedOption = this.options[this.selectedIndex];
-            playStation(
-                selectedOption.getAttribute('data-name'),
-                this.value,
-                selectedOption.getAttribute('data-logo')
-            );
+            const opt = this.options[this.selectedIndex];
+            playStation(opt.getAttribute('data-name'), this.value, opt.getAttribute('data-logo'));
         }
     });
 
-    // --- AUREX SIGNALS COUNTER ON HORIZONTAL SWIPE ---
+    // --- AUREX SMC SIGNALS COUNTER ---
     signalsList.addEventListener('scroll', () => {
         if (totalSignals <= 0) return;
-        const cardWidth = signalsList.clientWidth + 12; // 12px gap
+        const cardWidth = signalsList.clientWidth + 12;
         if (cardWidth <= 0) return;
         const idx = Math.min(totalSignals, Math.max(1, Math.round(signalsList.scrollLeft / cardWidth) + 1));
         signalsCounter.textContent = `${idx} / ${totalSignals}`;
     }, { passive: true });
 
-    // --- AUREX SIGNALS LOADER (LAST 48 HOURS + AVG 20%/80% + STRONG/WEAK TIMES + GEMINI AI) ---
+    // --- AUREX PURE SMC SIGNALS LOADER (60s AUTO-REFRESH) ---
     async function loadSignals() {
         try {
             const res = await fetch(`${SIGNALS_API_URL}?t=${Date.now()}`, { cache: 'no-store' });
@@ -958,7 +859,6 @@
             const signals = Array.isArray(data.signals) ? data.signals : [];
             totalSignals = signals.length;
 
-            // Auto-calculate Bullish / Bearish counts if backend omits them
             const bull = Number.isFinite(Number(data.bullish_symbols))
                 ? Number(data.bullish_symbols)
                 : signals.filter(s => String(s.bias).toUpperCase() === 'BULLISH').length;
@@ -966,11 +866,11 @@
                 ? Number(data.bearish_symbols)
                 : signals.filter(s => String(s.bias).toUpperCase() === 'BEARISH').length;
 
-            signalsSummary.textContent = `Alerts: ${totalSignals} | 🟢 ${bull} Bullish | 🔴 ${bear} Bearish`;
+            signalsSummary.textContent = `Alerts: ${totalSignals} | 🟢 ${bull} | 🔴 ${bear}`;
             signalsUpdated.textContent = data.updated_at ? `Updated: ${data.updated_at}` : '';
 
             if (totalSignals === 0) {
-                signalsList.innerHTML = '<div class="signals-empty">No alerts recorded in the last 48 hours yet.</div>';
+                signalsList.innerHTML = '<div class="signals-empty">No SMC alerts in the last 48 hours yet.</div>';
                 signalsFooter.style.display = 'none';
                 return;
             }
@@ -979,28 +879,11 @@
                 const isBull = String(sig.bias).toUpperCase() === 'BULLISH';
                 const biasCls = isBull ? 'bullish' : 'bearish';
 
-                // Range Avg 20% / 80% Stretch Zone Badge
-                const zone = String(sig.stretch_zone || 'NORMAL').toUpperCase();
-                let zoneCls = '';
-                let zoneBadge = '';
-                if (zone === 'HIGH_OVEREXTENDED') {
-                    zoneCls = 'high-zone';
-                    zoneBadge = `<span class="signal-badge zone-high">HIGH 80%</span>`;
-                } else if (zone === 'LOW_SQUEEZE') {
-                    zoneCls = 'low-zone';
-                    zoneBadge = `<span class="signal-badge zone-low">LOW 20%</span>`;
-                }
-
-                // Local Exchange Time + IST fallback handling
                 const candleTimeDisplay = sig.candle_time_display
                     ? escapeHtml(sig.candle_time_display)
                     : (sig.candle_time_local && sig.candle_time_ist && sig.candle_time_local !== sig.candle_time_ist
                         ? `${escapeHtml(sig.candle_time_local)} (${escapeHtml(sig.candle_time_ist)})`
                         : escapeHtml(sig.candle_time_ist || sig.candle_time_local || 'N/A'));
-
-                // Safe generic labels
-                const vwapLabel = sig.vwap_label || 'VWAP/TWAP';
-                const emaLabel = sig.ema_label || 'EMA';
 
                 const strongTimeLine = sig.strong_time
                     ? `<div class="signal-level-time">↳ ${escapeHtml(sig.strong_time)}</div>`
@@ -1009,63 +892,17 @@
                     ? `<div class="signal-level-time">↳ ${escapeHtml(sig.weak_time)}</div>`
                     : '';
 
-                const strongRow = (sig.strong_label && sig.strong_level)
-                    ? `<div class="signal-row"><b>${escapeHtml(sig.strong_label)}:</b> ${escapeHtml(sig.strong_level)}</div>${strongTimeLine}`
-                    : '';
-                const weakRow = (sig.weak_label && sig.weak_level)
-                    ? `<div class="signal-row"><b>${escapeHtml(sig.weak_label)}:</b> ${escapeHtml(sig.weak_level)}</div>${weakTimeLine}`
-                    : '';
-
-                const vwapRow = sig.vwap_value
-                    ? `<div class="signal-row"><b>${escapeHtml(vwapLabel)}:</b> ${escapeHtml(sig.vwap_value)}${sig.vwap_slope ? ` (${escapeHtml(sig.vwap_slope)})` : ''}</div>`
-                    : '';
-                const emaRow = sig.ema_value
-                    ? `<div class="signal-row"><b>${escapeHtml(emaLabel)}:</b> ${escapeHtml(sig.ema_value)}${sig.ema_slope ? ` (${escapeHtml(sig.ema_slope)})` : ''}</div>`
-                    : '';
-
-                // Adaptive ATR + Max / Avg / Min + Avg 20% / 80% Triggers
-                const hasVal = v => v !== undefined && v !== null;
-                const atrLines = [];
-                if (hasVal(sig.max_abs_atr)) {
-                    atrLines.push(`📏 Current Stretch: ${escapeHtml(sig.max_abs_atr)} ATR`);
-                }
-                if (hasVal(sig.hist_max_atr) || hasVal(sig.hist_avg_atr) || hasVal(sig.hist_min_atr)) {
-                    const maxTxt = hasVal(sig.hist_max_atr) ? `${escapeHtml(sig.hist_max_atr)}` : 'N/A';
-                    const avgTxt = hasVal(sig.hist_avg_atr) ? `${escapeHtml(sig.hist_avg_atr)}` : 'N/A';
-                    const minTxt = hasVal(sig.hist_min_atr) ? `${escapeHtml(sig.hist_min_atr)}` : 'N/A';
-                    atrLines.push(`Max: ${maxTxt} | Avg: ${avgTxt} | Min: ${minTxt} ATR`);
-                }
-                if (hasVal(sig.low_trigger_atr) || hasVal(sig.high_trigger_atr)) {
-                    const lowTxt = hasVal(sig.low_trigger_atr) ? `${escapeHtml(sig.low_trigger_atr)}` : 'N/A';
-                    const highTxt = hasVal(sig.high_trigger_atr) ? `${escapeHtml(sig.high_trigger_atr)}` : 'N/A';
-                    atrLines.push(`Avg 20%/80%: Low ≤ ${lowTxt} | High ≥ ${highTxt} ATR`);
-                }
-                const atrBox = atrLines.length > 0
-                    ? `<div class="signal-atr-box">${atrLines.join('<br>')}</div>`
-                    : '';
-
-                const aiBox = sig.ai_analysis
-                    ? `<div class="signal-ai-box"><div class="signal-ai-title">🤖 Gemini Grounded AI + Stats</div>${escapeHtml(sig.ai_analysis)}</div>`
-                    : '';
-
                 return `
-                    <div class="signal-item ${biasCls} ${zoneCls}">
+                    <div class="signal-item ${biasCls}">
                         <div class="signal-top">
                             <span class="signal-symbol">${escapeHtml(sig.symbol)}</span>
-                            <div class="signal-badges">
-                                ${zoneBadge}
-                                <span class="signal-badge ${biasCls}">${escapeHtml(sig.bias)}</span>
-                            </div>
+                            <span class="signal-badge ${biasCls}">${escapeHtml(sig.bias)}</span>
                         </div>
-                        <div class="signal-event">${escapeHtml(sig.event)} · ${escapeHtml(sig.timeframe)}</div>
+                        <div class="signal-event">${escapeHtml(sig.event)} • ${escapeHtml(sig.timeframe)}</div>
                         <div class="signal-row"><b>Close:</b> ${escapeHtml(sig.close)}</div>
-                        ${strongRow}
-                        ${weakRow}
-                        ${vwapRow}
-                        ${emaRow}
-                        ${atrBox}
-                        ${aiBox}
-                        <div class="signal-time">🕯️ ${candleTimeDisplay}</div>
+                        ${sig.strong_label && sig.strong_level ? `<div class="signal-row"><b>${escapeHtml(sig.strong_label)}:</b> ${escapeHtml(sig.strong_level)}</div>${strongTimeLine}` : ''}
+                        ${sig.weak_label && sig.weak_level ? `<div class="signal-row"><b>${escapeHtml(sig.weak_label)}:</b> ${escapeHtml(sig.weak_level)}</div>${weakTimeLine}` : ''}
+                        <div class="signal-time">${candleTimeDisplay}</div>
                     </div>
                 `;
             }).join('');
@@ -1089,7 +926,7 @@
         updateFavStationDropdown();
         updateFavCountryDropdown();
         loadSignals();
-        setInterval(loadSignals, 120000); // Auto-refresh every 2 minutes
+        setInterval(loadSignals, AUTO_REFRESH_MS);
     });
 </script>
 
@@ -1100,8 +937,8 @@
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
             navigator.serviceWorker.register('./sw.js')
-                .then(registration => console.log('PAX Radio PWA ServiceWorker registered:', registration.scope))
-                .catch(error => console.log('ServiceWorker registration failed:', error));
+                .then(reg => console.log('PAX Radio PWA ServiceWorker registered:', reg.scope))
+                .catch(err => console.log('ServiceWorker registration failed:', err));
         });
     }
 
@@ -1118,9 +955,7 @@
         if (deferredPrompt !== null) {
             deferredPrompt.prompt();
             const { outcome } = await deferredPrompt.userChoice;
-            if (outcome === 'accepted') {
-                installAppBtn.style.display = 'none';
-            }
+            if (outcome === 'accepted') installAppBtn.style.display = 'none';
             deferredPrompt = null;
         }
     });
